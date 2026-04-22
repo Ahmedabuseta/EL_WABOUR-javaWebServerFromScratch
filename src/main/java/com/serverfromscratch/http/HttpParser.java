@@ -40,9 +40,13 @@ public class HttpParser {
             if (_byte == CR) {
                 _byte = reader.read();
                 if (_byte == LF) {
-                     LOGGER.debug("request line VERSION to proccesss : {}", proccessingDataBuffer.toString());
-
-                return;
+                    LOGGER.debug("request line VERSION to proccesss : {}", proccessingDataBuffer.toString());
+                    if (!methodPass || !requestTargetPass) {
+                        throw new HttpParsingException(HttpStatusCode.CLIENT_ERROR_400_BAD_REQUEST);
+                    }
+                    return;
+                } else {
+                    throw new HttpParsingException(HttpStatusCode.CLIENT_ERROR_400_BAD_REQUEST);
                 }
             }
             if (_byte == SP) {
@@ -54,10 +58,19 @@ public class HttpParser {
                 }else if(!requestTargetPass) {
                     LOGGER.debug("request line REQ_TARGET to proccesss : {}", proccessingDataBuffer.toString());
                     requestTargetPass =true;
+                }else{
+                    // LOGGER.debug("request line REQ_TARGET to proccesss : {}",proccessingDataBuffer);
+                    throw new HttpParsingException(HttpStatusCode.CLIENT_ERROR_400_BAD_REQUEST);
                 }
                 proccessingDataBuffer.delete(0, proccessingDataBuffer.length());
             } else {
                 proccessingDataBuffer.append((char) _byte);
+                if(!methodPass){
+                    if(proccessingDataBuffer.length() > HttpMethods.MAXLENGTH){
+                        LOGGER.debug("request line REQ_TARGET to proccesss : {}", proccessingDataBuffer.toString());                        
+                        throw new HttpParsingException(HttpStatusCode.CLIENT_ERROR_401_METHOD_NOT_ALLOWED);
+                    }
+                }
             }
 
         }
