@@ -1,0 +1,12 @@
+<configuration>
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <!-- Set logger to DEBUG to ensure everything prints in test -->
+  <root level="debug">
+    <appender-ref ref="CONSOLE" />
+  </root>
+</configuration>
